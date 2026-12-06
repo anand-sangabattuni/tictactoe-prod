@@ -1,4 +1,4 @@
-name: Build and Push Docker Image
+name: Full CI/CD Pipeline
 
 on:
   push:
@@ -9,7 +9,28 @@ permissions:
   packages: write
 
 jobs:
-  build-and-push:
+  # STAGE 1: CONTINUOUS INTEGRATION (Test & Verify)
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and pytest
+        run: |
+          pip install -r requirements.txt pytest
+
+      - name: Run automated unit tests
+        run: pytest -v
+
+  # STAGE 2: CONTINUOUS DEPLOYMENT (Build, Push & Ship)
+  build-and-deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -28,3 +49,6 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/tictactoe:latest
+
+      - name: Trigger Render Production Deploy
+        run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
