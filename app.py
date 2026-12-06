@@ -32,7 +32,7 @@ HTML = """
 <!DOCTYPE html>
 <html>
 <head>
-  <title>X's and O's (v2.1)</title>
+  <title>jimbilipippi games - X's and O's</title>
   <style>
     body { font-family: sans-serif; text-align: center; margin-top: 40px; background: #1e1e2e; color: #fff; }
     .controls { margin-bottom: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -45,7 +45,7 @@ HTML = """
   </style>
 </head>
 <body>
-  <h1>X's and O's (v2.1 - Choose X or O)</h1>
+  <div style="color:#a6e3a1;font-weight:bold;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">jimbilipippi games</div><h1>X's and O's</h1>
   <div class="controls">
     <select id="mode" onchange="resetGame()">
       <option value="bot">Play vs Smart Bot</option>
