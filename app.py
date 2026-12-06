@@ -2,24 +2,27 @@ from flask import Flask, render_template_string, request, jsonify
 
 app = Flask(__name__)
 
-WINS = [, [3, 4, 5], [6, 7, 8],
-, [1, 4, 7], [2, 5, 8],
-, [2, 4, 6]
-]
+WINS = (
+    (0, 1, 2), (3, 4, 5), (6, 7, 8),
+    (0, 3, 6), (1, 4, 7), (2, 5, 8),
+    (0, 4, 8), (2, 4, 6)
+)
+
+PRIORITY_MOVES = (4, 0, 2, 6, 8, 1, 3, 5, 7)
 
 def get_best_move(board):
     # 1. Win if possible (Bot is 'O')
     for a, b, c in WINS:
-        line = [board[a], board[b], board[c]]
+        line = (board[a], board[b], board[c])
         if line.count("O") == 2 and line.count("") == 1:
-            return [a, b, c][line.index("")]
+            return (a, b, c)[line.index("")]
     # 2. Block player 'X' from winning
     for a, b, c in WINS:
-        line = [board[a], board[b], board[c]]
+        line = (board[a], board[b], board[c])
         if line.count("X") == 2 and line.count("") == 1:
-            return [a, b, c][line.index("")]
+            return (a, b, c)[line.index("")]
     # 3. Take center, then corners, then edges
-    for idx in:
+    for idx in PRIORITY_MOVES:
         if board[idx] == "":
             return idx
     return None
