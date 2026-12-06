@@ -2,9 +2,9 @@ from flask import Flask, render_template_string, request, jsonify
 
 app = Flask(__name__)
 
-WINS = [, [3, 4, 5], [6, 7, 8],
-, [1, 4, 7], [2, 5, 8],
-, [2, 4, 6]
+WINS = [[0, 1, 2],, [3, 4, 5], [6, 7, 8],
+[0, 3, 6], [1, 4, 7], [2, 5, 8],
+[0, 4, 8], [2, 4, 6]
 ]
 
 def get_best_move(board):
@@ -19,7 +19,7 @@ def get_best_move(board):
         if line.count("X") == 2 and line.count("") == 1:
             return [a, b, c][line.index("")]
     # 3. Take center, then corners, then edges
-    for idx in:
+    for idx in [4, 0, 2, 6, 8, 1, 3, 5, 7]:
         if board[idx] == "":
             return idx
     return None
