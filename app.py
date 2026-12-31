@@ -73,7 +73,7 @@ def get_best_move(board, bot_mark="O", difficulty="impossible"):
 
     # IMPOSSIBLE: Full Minimax search (unbeatable)
     if len(empty_cells) == 9:
-        return 4  # Fast center opening on empty board
+        return 4
 
     best_score = -100
     best_move = empty_cells[0]
@@ -99,9 +99,22 @@ HTML = """
     select { background: #313244; color: #cdd6f4; }
     select:disabled { opacity: 0.5; cursor: not-allowed; }
     button.reset { background: #89b4fa; color: #11111b; }
-    .board { display: grid; grid-template-columns: repeat(3, 100px); gap: 8px; justify-content: center; margin: 20px auto; }
-    .cell { width: 100px; height: 100px; font-size: 2.5rem; font-weight: bold; cursor: pointer; background: #313244; color: #cdd6f4; border: none; border-radius: 8px; }
+    .board-wrapper { position: relative; width: 316px; height: 316px; margin: 20px auto; }
+    .board { display: grid; grid-template-columns: repeat(3, 100px); gap: 8px; }
+    .cell { width: 100px; height: 100px; font-size: 2.5rem; font-weight: bold; cursor: pointer; background: #313244; color: #cdd6f4; border: none; border-radius: 8px; transition: background 0.2s; }
     .cell:hover { background: #45475a; }
+    .cell.winner { background: #45475a; color: #a6e3a1; }
+    .strike-line {
+      position: absolute;
+      background: #f38ba8;
+      height: 8px;
+      border-radius: 4px;
+      transform-origin: left center;
+      pointer-events: none;
+      display: none;
+      box-shadow: 0 0 10px rgba(243, 139, 168, 0.7);
+      transition: width 0.25s ease-out;
+    }
   </style>
 </head>
 <body>
@@ -124,21 +137,52 @@ HTML = """
     <button class="reset" onclick="resetGame()">Restart Game</button>
   </div>
   <h2 id="status">Player X's Turn</h2>
-  <div class="board" id="board"></div>
+  <div class="board-wrapper">
+    <div class="board" id="board"></div>
+    <div class="strike-line" id="strikeLine"></div>
+  </div>
 
   <script>
     let board = Array(9).fill("");
     let turn = "X";
     let active = true;
     let thinking = false;
+    let winningCombo = [];
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function getCellCenter(idx) {
+      const row = Math.floor(idx / 3);
+      const col = idx % 3;
+      return { x: col * 108 + 50, y: row * 108 + 50 };
+    }
+
+    function drawStrikeLine(combo) {
+      const start = getCellCenter(combo[0]);
+      const end = getCellCenter(combo[2]);
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const length = Math.hypot(dx, dy) + 36;
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+      const offsetX = (dx / Math.hypot(dx, dy)) * 18;
+      const offsetY = (dy / Math.hypot(dx, dy)) * 18;
+
+      const line = document.getElementById("strikeLine");
+      line.style.left = `${start.x - offsetX}px`;
+      line.style.top = `${start.y - offsetY - 4}px`;
+      line.style.transform = `rotate(${angle}deg)`;
+      line.style.width = "0px";
+      line.style.display = "block";
+      requestAnimationFrame(() => {
+        line.style.width = `${length}px`;
+      });
+    }
 
     function render() {
       const el = document.getElementById("board");
       el.innerHTML = "";
       board.forEach((val, i) => {
         const btn = document.createElement("button");
-        btn.className = "cell";
+        btn.className = "cell" + (winningCombo.includes(i) ? " winner" : "");
         btn.innerText = val;
         btn.onclick = () => move(i);
         el.appendChild(btn);
@@ -146,7 +190,11 @@ HTML = """
     }
 
     function checkState() {
-      if (wins.some(w => w.every(idx => board[idx] === turn))) {
+      const matched = wins.find(w => w.every(idx => board[idx] === turn));
+      if (matched) {
+        winningCombo = matched;
+        render();
+        drawStrikeLine(matched);
         document.getElementById("status").innerText = `Player ${turn} Wins!`;
         active = false;
         return true;
@@ -202,6 +250,11 @@ HTML = """
       turn = "X";
       active = true;
       thinking = false;
+      winningCombo = [];
+      const line = document.getElementById("strikeLine");
+      line.style.display = "none";
+      line.style.width = "0px";
+
       const mode = document.getElementById("mode").value;
       const playerSide = document.getElementById("playerSide").value;
       const isPvp = (mode === "pvp");
